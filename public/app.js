@@ -107,12 +107,21 @@ $$('[data-go]').forEach((b) => b.addEventListener('click', () => setView(b.datas
 /* ---------------- 对话 ---------------- */
 const chatScroll = $('#chatScroll');
 
+const chatTipEl = $('#chatTip');
+
 function appendMessage(role, html, opts = {}) {
+  if (chatTipEl) chatTipEl.hidden = true;
+  const veilEl = $('#chatVeil');
+  if (veilEl) veilEl.hidden = true;
   const wrap = document.createElement('div');
   wrap.className = `msg msg--${role}`;
   const av = document.createElement('div');
   av.className = 'avatar';
-  av.textContent = role === 'user' ? '你' : '晴';
+  if (role === 'user') {
+    av.textContent = '你';
+  } else {
+    av.innerHTML = '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="var(--amber)"/><circle cx="10.5" cy="12.7" r="1.3" fill="#fff"/><circle cx="17.5" cy="12.7" r="1.3" fill="#fff"/><path d="M10.3 16.2Q14 19.7 17.7 16.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  }
   const bubble = document.createElement('div');
   bubble.className = 'bubble';
   bubble.innerHTML = html;
@@ -298,7 +307,7 @@ function saveNote(goChat) {
   renderNoteMoods();
   $('#notePicked').textContent = '未选';
   renderNotes();
-  toast('已存到本机');
+  toast('已存到本机 🌈');
   if (goChat) {
     setView('chat');
     input.value = text ? `我记了一条：${text}` : '我记了一条，但说不清具体是什么。';
@@ -311,7 +320,7 @@ function renderNotes() {
   box.innerHTML = '';
   const list = state.notes.slice(0, 3);
   if (!list.length) {
-    box.innerHTML = '<div class="empty">还没有速记。写下第一句，哪怕只有半句。</div>';
+    box.innerHTML = '<div class="empty"><span class="empty-emo" aria-hidden="true">🌤️</span>还没有速记。写下第一句，哪怕只有半句。</div>';
     return;
   }
   list.forEach((n) => {
@@ -376,7 +385,7 @@ function renderDiary() {
   badge.textContent = state.diary.length;
 
   if (!state.diary.length) {
-    list.innerHTML = '<div class="empty">还没有日记。对话里生成草稿后，点"存为日记"即可留在这台设备上。</div>';
+    list.innerHTML = '<div class="empty"><span class="empty-emo" aria-hidden="true">🌈</span>还没有日记。对话里生成草稿后，点"存为日记"即可留在这台设备上。</div>';
     return;
   }
   state.diary.forEach((e) => {
@@ -535,7 +544,7 @@ function renderPlan() {
   const top = $('#topOne');
 
   if (!sorted.length) {
-    list.innerHTML = '<div class="empty">还没有任务。加两件，就能看出哪件最赶。</div>';
+    list.innerHTML = '<div class="empty"><span class="empty-emo" aria-hidden="true">🌱</span>还没有任务。加两件，就能看出哪件最赶。</div>';
     top.hidden = true;
     $('#weekStrip').innerHTML = '';
     return;

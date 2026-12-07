@@ -20,6 +20,9 @@
           <g stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" opacity=".75">
             <path d="M20 4v4M20 32v4M4 20h4M32 20h4M8.7 8.7l2.8 2.8M28.5 28.5l2.8 2.8M31.3 8.7l-2.8 2.8M11.5 28.5l-2.8 2.8"/>
           </g>
+          <circle cx="16.3" cy="18.9" r="1.35" fill="#fff"/>
+          <circle cx="23.7" cy="18.9" r="1.35" fill="#fff"/>
+          <path d="M15.9 22.4Q20 26.1 24.1 22.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
         </svg>
       </span>
       <div>
@@ -73,6 +76,8 @@
       </div>
     </header>
 
+    <div class="rainbow-line" aria-hidden="true"></div>
+
     <!-- 对话 -->
     <section class="panel is-active" id="view-chat" role="tabpanel">
       <div class="notice" id="demoNotice" hidden>
@@ -81,15 +86,56 @@
 
       <div class="chat-scroll" id="chatScroll">
         <div class="intro-card" id="chatIntro">
-          <h3>我是心晴陪伴</h3>
-          <p>你可以在这里说说最近的事，我会陪你理一理感受。你想留个记录时，我也可以把你愿意留下的内容整理成一份可修改的情绪日记草稿。</p>
-          <div class="chips" id="quickPrompts">
-            <button class="chip" data-text="这周作业很多，我一直担心做不完，晚上也睡不好。">这周作业很多，一直担心做不完</button>
-            <button class="chip" data-text="组里又把收尾扔给我，别帮我想办法，我就想说说。">只想说说，不要建议</button>
-            <button class="chip" data-text="我今天终于自己解出来一道卡了很久的题，挺开心。">分享一件开心的事</button>
-            <button class="chip" data-text="下周有三门考试，我不知道先看哪一科。">考试周不知道从哪开始</button>
+          <div class="intro-body">
+            <h3>我是心晴陪伴</h3>
+            <p>你可以在这里说说最近的事，我会陪你理一理感受。你想留个记录时，我也可以把你愿意留下的内容整理成一份可修改的情绪日记草稿。</p>
+            <div class="chips" id="quickPrompts">
+              <button class="chip" data-text="这周作业很多，我一直担心做不完，晚上也睡不好。"><span class="chip__emo" aria-hidden="true">🌧️</span>这周作业很多，一直担心做不完</button>
+              <button class="chip" data-text="组里又把收尾扔给我，别帮我想办法，我就想说说。"><span class="chip__emo" aria-hidden="true">💬</span>只想说说，不要建议</button>
+              <button class="chip" data-text="我今天终于自己解出来一道卡了很久的题，挺开心。"><span class="chip__emo" aria-hidden="true">🌈</span>分享一件开心的事</button>
+              <button class="chip" data-text="下周有三门考试，我不知道先看哪一科。"><span class="chip__emo" aria-hidden="true">📖</span>考试周不知道从哪开始</button>
+            </div>
+          </div>
+          <div class="intro-art" aria-hidden="true">
+            <svg viewBox="0 0 168 150" width="168" height="150">
+              <g fill="none" stroke-linecap="round">
+                <path d="M22 118A62 62 0 0 1 146 118" stroke="#F5A98E" stroke-width="7.6"/>
+                <path d="M31.5 118A52.5 52.5 0 0 1 136.5 118" stroke="#F3C77E" stroke-width="7.6"/>
+                <path d="M41 118A43 43 0 0 1 127 118" stroke="#E7D79B" stroke-width="7.6"/>
+                <path d="M50.5 118A33.5 33.5 0 0 1 117.5 118" stroke="#A9D6C5" stroke-width="7.6"/>
+                <path d="M60 118A24 24 0 0 1 108 118" stroke="#A9C7E8" stroke-width="7.6"/>
+              </g>
+              <g fill="#fff" opacity=".96">
+                <circle cx="30" cy="116" r="7.5"/><circle cx="40" cy="111.5" r="9.6"/><circle cx="51" cy="116" r="7"/>
+                <rect x="22.5" y="115" width="36" height="9" rx="4.5"/>
+              </g>
+              <g fill="#fff" opacity=".96">
+                <circle cx="117" cy="116" r="7"/><circle cx="128" cy="111.5" r="9.6"/><circle cx="139" cy="116" r="6.4"/>
+                <rect x="110" y="115" width="35.5" height="9" rx="4.5"/>
+              </g>
+              <circle cx="84" cy="96" r="19" fill="var(--amber)"/>
+              <circle cx="77.4" cy="93" r="2.2" fill="#fff"/>
+              <circle cx="90.6" cy="93" r="2.2" fill="#fff"/>
+              <path d="M77.2 100.2Q84 106.6 90.8 100.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+              <g fill="#F7DFC0">
+                <circle cx="30" cy="44" r="2.6"/><circle cx="140" cy="52" r="2"/><circle cx="126" cy="28" r="2.9"/><circle cx="44" cy="26" r="1.8"/>
+              </g>
+            </svg>
           </div>
         </div>
+        <p class="chat-tip" id="chatTip">不急，想到哪说到哪。也可以先点上面的一句话。</p>
+      </div>
+
+      <div class="chat-veil" id="chatVeil" aria-hidden="true">
+        <svg viewBox="0 0 420 160" width="420" height="160">
+          <g fill="none" stroke-linecap="round">
+            <path d="M20 150A190 130 0 0 1 400 150" stroke="#F5A98E" stroke-width="9"/>
+            <path d="M35 150A175 118 0 0 1 385 150" stroke="#F3C77E" stroke-width="9"/>
+            <path d="M50 150A160 106 0 0 1 370 150" stroke="#E7D79B" stroke-width="9"/>
+            <path d="M65 150A145 94 0 0 1 355 150" stroke="#A9D6C5" stroke-width="9"/>
+            <path d="M80 150A130 82 0 0 1 340 150" stroke="#A9C7E8" stroke-width="9"/>
+          </g>
+        </svg>
       </div>
 
       <div class="composer">
