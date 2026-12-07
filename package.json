@@ -1,0 +1,14 @@
+{
+  "name": "xinqing-companion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "面向大学生的日常情绪陪伴网站（课程原型）。不提供诊断与治疗建议，不替代心理咨询与紧急救援。",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

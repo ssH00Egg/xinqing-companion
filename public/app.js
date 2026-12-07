@@ -162,8 +162,15 @@ async function sendMessage(text) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: state.messages.slice(-12) }),
       });
+      if (resp.status === 401) {
+        location.replace('/login');
+        throw new Error('unauthorized');
+      }
       const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || 'request_failed');
+      if (!resp.ok) {
+        if (resp.status === 429) throw new Error('发送太频繁，请稍等一分钟');
+        throw new Error(data.error || 'request_failed');
+      }
       reply = data.reply;
     } else {
       reply = demoReply(content);
@@ -605,6 +612,10 @@ async function loadConfig() {
   const text = $('#statusText');
   try {
     const r = await fetch('/api/config');
+    if (r.status === 401) {
+      location.replace('/login');
+      return;
+    }
     const c = await r.json();
     state.configured = Boolean(c.configured);
     if (state.configured) {

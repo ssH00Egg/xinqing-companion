@@ -60,7 +60,7 @@ xinqing-site/
 1. `.env` 填模型密钥与模型名，实测一轮安全分流与一轮日记保存。
 2. `prompt/resources.md` 填入心理中心 9 项信息，完成"拨测 + 官网核对"，改状态为「已核验」并记录日期。
 3. `public/app.js` 中 `RES_FIELDS` 与 `prompt/resources.md` 保持同步（两处都要改），避免界面与对话口径不一致。
-4. 若部署到公网，需加：HTTPS、访问频率限制、`/api/chat` 的并发上限、隐私说明与免责声明页。
+4. 公网部署：访问口令与每 IP 限流已内置；仍缺隐私说明与免责声明的独立页面，HTTPS 由云平台提供。
 
 ## 已知限制
 
@@ -114,6 +114,44 @@ cp .env.example .env      # Windows: copy .env.example .env
 | `MODEL_NAME` | 模型名 |
 
 密钥只在服务端读取，`/api/chat` 转发请求，页面拿不到。`.env` 已在 `.gitignore` 中，不会被提交。
+
+## 访问口令
+
+设置环境变量 `ACCESS_CODE` 后，进站需先输入口令，凭据以 HMAC 签名的 HttpOnly Cookie 保存 7 天。
+
+| 情形 | 行为 |
+|---|---|
+| 未设置 `ACCESS_CODE` | 不启用口令，任何人可直接访问（仅适合本地） |
+| 已设置，未通过 | 访问页面 → 302 跳 `/login`；访问接口 → 401 |
+| 会话过期或 Cookie 被伪造 | 视为未认证，回到登录页 |
+| `/api/health` | 始终免认证，供云平台探活 |
+
+口令只解决"链接被转发后陌生人可以直接用"，不防定向破解。公网部署请同时留意 `RATE_LIMIT_PER_MIN`（默认 20 次/分钟/IP），否则口令一旦外泄，模型额度会被持续消耗。
+
+## 部署到公网
+
+推荐 Render（免费层、连 GitHub 自动部署、自带 HTTPS）。仓库内已含 `render.yaml`，多数配置自动完成。
+
+1. 用 GitHub 账号登录 https://render.com
+2. 右上 **New +** → **Web Service**
+3. 选中仓库 `xinqing-companion`，Render 自动识别 `render.yaml`
+4. 在 Environment 处填四项：
+
+| 变量 | 填什么 |
+|---|---|
+| `MODEL_API_KEY` | 模型密钥 |
+| `MODEL_BASE_URL` | 如 `https://api.deepseek.com/v1` |
+| `MODEL_NAME` | 如 `deepseek-chat` |
+| `ACCESS_CODE` | 自定义口令，**务必设置** |
+
+5. 点 **Create Web Service**，等首次构建完成，得到形如 `https://xxx.onrender.com` 的地址
+
+两点须知：
+
+- **免费层会休眠**：15 分钟无请求即挂起，再次访问需 30–60 秒唤醒。课堂演示建议提前一分钟打开预热。
+- **国内访问速度一般**：新加坡节点通常可用，但不及国内云。若要求稳定，改用国内云主机（绑定域名需备案）。
+
+其他平台（Railway、Fly.io、自建 VPS）同理，满足三条即可：Node 18 以上、平台注入 `PORT` 环境变量、启动命令为 `node server.js`。
 
 ## 许可证
 

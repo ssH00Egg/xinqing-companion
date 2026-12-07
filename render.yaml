@@ -1,0 +1,25 @@
+# Render 部署配置
+# 连上本仓库后，Render 会自动读取此文件建服务；四个密钥类变量需在控制台填写
+services:
+  - type: web
+    name: xinqing-companion
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: echo "no build step"
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: MODEL_BASE_URL
+        sync: false
+      - key: MODEL_API_KEY
+        sync: false
+      - key: MODEL_NAME
+        sync: false
+      - key: ACCESS_CODE
+        sync: false
+      - key: RATE_LIMIT_PER_MIN
+        value: "20"
