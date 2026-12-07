@@ -1,0 +1,17 @@
+# 默认按文本处理，交由 Git 自动判断
+* text=auto
+
+# 浏览器与 Node 环境统一 LF
+*.js   text eol=lf
+*.css  text eol=lf
+*.html text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+
+# Windows 批处理必须 CRLF，否则部分环境执行异常
+*.bat  text eol=crlf
+
+# 二进制
+*.png  binary
+*.jpg  binary
+*.zip  binary

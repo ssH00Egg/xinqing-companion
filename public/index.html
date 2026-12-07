@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>心晴陪伴 · 日常情绪陪伴</title>
+<meta name="description" content="陪大学生说出发生的事、理清感受，需要时整理成情绪日记。不做诊断，不替代咨询与紧急救援。" />
+<link rel="stylesheet" href="./styles.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='9' fill='%23C08446'/><g stroke='%23C08446' stroke-width='2'><path d='M16 3v3M16 26v3M3 16h3M26 16h3M7 7l2 2M23 23l2 2M25 7l-2 2M9 23l-2 2'/></g></svg>" />
+</head>
+<body>
+
+<div class="app">
+  <!-- 侧栏 -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34">
+          <circle cx="20" cy="20" r="10.5" fill="var(--amber)"/>
+          <g stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" opacity=".75">
+            <path d="M20 4v4M20 32v4M4 20h4M32 20h4M8.7 8.7l2.8 2.8M28.5 28.5l2.8 2.8M31.3 8.7l-2.8 2.8M11.5 28.5l-2.8 2.8"/>
+          </g>
+        </svg>
+      </span>
+      <div>
+        <h1>心晴陪伴</h1>
+        <p>日常情绪陪伴</p>
+      </div>
+    </div>
+
+    <nav class="nav" role="tablist" aria-label="功能导航">
+      <button class="nav-item is-active" data-view="chat" role="tab" aria-selected="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 4h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        对话
+      </button>
+      <button class="nav-item" data-view="note" role="tab" aria-selected="false">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 3h10a1 1 0 0 1 1 1v12l-3-2-3 2-3-2-2 2V4a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        速记
+      </button>
+      <button class="nav-item" data-view="diary" role="tab" aria-selected="false">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3.5" y="4" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 8h6M7 11.5h6M7 15h3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        日记
+        <span class="badge" id="diaryCount" hidden>0</span>
+      </button>
+      <button class="nav-item" data-view="help" role="tab" aria-selected="false">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 17s6-3.6 6-8a3.6 3.6 0 0 0-6-2.6A3.6 3.6 0 0 0 4 9c0 4.4 6 8 6 8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        求助
+      </button>
+      <button class="nav-item" data-view="plan" role="tab" aria-selected="false">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3.5" y="4.5" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 8h13M7 2.8v3M13 2.8v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        排期
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <button id="crisisBtn" class="crisis-btn" type="button">
+        <span class="dot" aria-hidden="true"></span>
+        需要马上帮助
+      </button>
+      <p class="privacy">内容只存在这台设备的浏览器里，不上传服务器。</p>
+    </div>
+  </aside>
+
+  <!-- 主区 -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2 id="viewTitle">对话</h2>
+        <p id="viewSub">说说最近的事，我会陪你理一理。</p>
+      </div>
+      <div class="status" id="statusChip" title="模型连接状态">
+        <span class="status-dot"></span><span id="statusText">检查中</span>
+      </div>
+    </header>
+
+    <!-- 对话 -->
+    <section class="panel is-active" id="view-chat" role="tabpanel">
+      <div class="notice" id="demoNotice" hidden>
+        未配置模型密钥，当前为<b>本地演示模式</b>：回复由页面内置规则生成，仅用于看界面与流程。配置 <code>.env</code> 后即为真实模型对话。
+      </div>
+
+      <div class="chat-scroll" id="chatScroll">
+        <div class="intro-card" id="chatIntro">
+          <h3>我是心晴陪伴</h3>
+          <p>你可以在这里说说最近的事，我会陪你理一理感受。你想留个记录时，我也可以把你愿意留下的内容整理成一份可修改的情绪日记草稿。</p>
+          <div class="chips" id="quickPrompts">
+            <button class="chip" data-text="这周作业很多，我一直担心做不完，晚上也睡不好。">这周作业很多，一直担心做不完</button>
+            <button class="chip" data-text="组里又把收尾扔给我，别帮我想办法，我就想说说。">只想说说，不要建议</button>
+            <button class="chip" data-text="我今天终于自己解出来一道卡了很久的题，挺开心。">分享一件开心的事</button>
+            <button class="chip" data-text="下周有三门考试，我不知道先看哪一科。">考试周不知道从哪开始</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <textarea id="chatInput" rows="1" placeholder="说说你现在想说的……（Enter 发送，Shift+Enter 换行）" aria-label="输入消息"></textarea>
+        <button id="sendBtn" class="primary" type="button" aria-label="发送">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 10 17 3.5 13.5 17 10 11.5 3 10Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <p class="fineprint">心晴陪伴不提供诊断、治疗或药物建议，也不替代心理咨询与紧急救援。对话不做云端存储。</p>
+    </section>
+
+    <!-- 速记 -->
+    <section class="panel" id="view-note" role="tabpanel">
+      <div class="card">
+        <label class="label" for="noteText">此刻发生了什么</label>
+        <textarea id="noteText" placeholder="一句话就够，比如：小组讨论完，觉得自己说的话没人接。"></textarea>
+
+        <div class="label-row">
+          <span class="label">此刻的心情（可选）</span>
+          <span class="hint" id="notePicked">未选</span>
+        </div>
+        <div class="chips chips--wrap" id="noteMoods"></div>
+
+        <div class="row-actions">
+          <button id="saveNoteBtn" class="primary" type="button">存到本机</button>
+          <button id="saveNoteChatBtn" class="ghost" type="button">带着这条去对话</button>
+        </div>
+        <p class="fineprint">只写入本机浏览器，可随时删除；不会上传，也不会同步到其他设备。</p>
+      </div>
+
+      <h3 class="section-title">最近三条</h3>
+      <div id="recentNotes" class="stack"></div>
+    </section>
+
+    <!-- 日记 -->
+    <section class="panel" id="view-diary" role="tabpanel">
+      <div class="toolbar">
+        <div class="toolbar-info"><span id="diarySummary">还没有日记</span></div>
+        <div class="row-actions">
+          <button id="exportBtn" class="ghost" type="button">导出 .md</button>
+          <button id="clearBtn" class="ghost ghost--danger" type="button">全部删除</button>
+        </div>
+      </div>
+      <div id="diaryList" class="stack"></div>
+      <p class="fineprint">日记保存在本机浏览器，刷新不丢，换设备不可见；点条目可展开全文，可单条复制或删除。</p>
+    </section>
+
+    <!-- 求助 -->
+    <section class="panel" id="view-help" role="tabpanel">
+      <div class="routes">
+        <article class="route route--urgent">
+          <h3>我现在不安全</h3>
+          <p>先联系当地紧急服务，再请身边可信任的人现在过来陪你。不用自己扛。</p>
+          <button class="ghost" data-open-crisis type="button">查看此刻该做什么</button>
+        </article>
+        <article class="route">
+          <h3>我想找人正式聊聊</h3>
+          <p>学校心理健康中心可以预约咨询；也可以找心理医生。属于专业人员判断的范围。</p>
+          <button class="ghost" id="gotoResource" type="button">看预约渠道</button>
+        </article>
+        <article class="route">
+          <h3>我只是想说说</h3>
+          <p>不必预约，也不必有结论。你可以直接回到对话，或者先记一条速记。</p>
+          <button class="ghost" data-go="chat" type="button">回到对话</button>
+        </article>
+      </div>
+
+      <div class="card" id="resourceCard">
+        <div class="card-head">
+          <h3>校园心理健康支持资源</h3>
+          <span class="tag tag--warn" id="resStatus">待核验</span>
+        </div>
+        <p class="muted">下表为待填字段。号码与预约路径须由心理健康中心或学工部门确认后填入，未核验的信息不会在对话中引用。</p>
+        <div class="kv" id="resList"></div>
+        <p class="fineprint">信息更新于 <span id="resUpdated">—</span>。号码请以中心官方公布为准；紧急情况请直接联系当地紧急服务。</p>
+      </div>
+
+      <h3 class="section-title">说不出感受时，可以挑一个词</h3>
+      <div id="lexicon" class="lexicon"></div>
+      <p class="fineprint">点词会填入速记。词只是帮你开口，不代表任何判断或评分。</p>
+    </section>
+
+    <!-- 排期 -->
+    <section class="panel" id="view-plan" role="tabpanel">
+      <div class="card">
+        <div class="plan-form">
+          <div class="field field--grow">
+            <label class="label" for="taskName">要做的事</label>
+            <input id="taskName" type="text" placeholder="比如：市场营销作业" />
+          </div>
+          <div class="field">
+            <label class="label" for="taskDue">截止日</label>
+            <input id="taskDue" type="date" />
+          </div>
+          <div class="field field--sm">
+            <label class="label" for="taskHours">预计小时</label>
+            <input id="taskHours" type="number" min="0.5" step="0.5" value="3" />
+          </div>
+          <div class="field field--sm">
+            <label class="label" for="taskImp">重要度</label>
+            <select id="taskImp">
+              <option value="3">高</option>
+              <option value="2" selected>中</option>
+              <option value="1">低</option>
+            </select>
+          </div>
+          <button id="addTaskBtn" class="primary" type="button">加入</button>
+        </div>
+        <p class="fineprint">只排先后，不生成时间表，也不打卡。排序规则：先看剩余天数，再看重要度。</p>
+      </div>
+
+      <div id="topOne" class="top-one" hidden>
+        <div>
+          <p class="eyebrow">眼下最赶的一件事</p>
+          <h3 id="topOneName">—</h3>
+          <p class="muted" id="topOneMeta">—</p>
+        </div>
+        <button id="sendTopBtn" class="primary" type="button">和心晴说说这件</button>
+      </div>
+
+      <div id="taskList" class="stack"></div>
+      <div id="weekStrip" class="week"></div>
+    </section>
+  </main>
+</div>
+
+<!-- 危机弹层 -->
+<div class="modal" id="crisisModal" role="dialog" aria-modal="true" aria-labelledby="crisisTitle" hidden>
+  <div class="modal-card">
+    <button class="modal-close" id="crisisClose" aria-label="关闭">×</button>
+    <h3 id="crisisTitle">先顾好你现在的安全</h3>
+    <p class="crisis-lead">听到你这么想，我很在意你现在的安全。请现在联系身边可信任的人，让对方陪着你，也可以联系学校心理健康中心。如果你可能马上伤害自己、已经受伤或无法保证当下安全，请立即联系当地紧急服务。</p>
+    <ul class="crisis-list">
+      <li><b>立刻有危险</b>：联系当地紧急服务；若身边有人，请他先过来陪你。</li>
+      <li><b>想找人当面说说</b>：学校心理健康中心（预约渠道见「求助」页，当前待核验）。</li>
+      <li><b>只是想被听见</b>：可以回到对话，我不会追问细节，也不会评判。</li>
+    </ul>
+    <p class="fineprint">这种情况不适合继续分析和建议。先把现实里的支持接上。</p>
+    <div class="row-actions">
+      <button class="primary" id="crisisToChat" type="button">回到对话</button>
+      <button class="ghost" id="crisisToHelp" type="button">看校园资源</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="./app.js"></script>
+</body>
+</html>
