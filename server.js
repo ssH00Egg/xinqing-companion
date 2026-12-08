@@ -268,6 +268,30 @@ function sanitizeMessages(input) {
     .filter((m) => m.content.trim().length > 0);
 }
 
+/* ---------------- 当前时间注入 ---------------- */
+// 模型自身没有时钟。不注入的话会把「今天」猜成训练集里的某一天（实测写成 2023 年）。
+// 这里每次请求实时算出北京时间，附在 system 之后。
+function nowInBeijing() {
+  const t = new Date(Date.now() + 8 * 60 * 60 * 1000);
+  const y = t.getUTCFullYear();
+  const m = t.getUTCMonth() + 1;
+  const d = t.getUTCDate();
+  const hh = String(t.getUTCHours()).padStart(2, '0');
+  const mm = String(t.getUTCMinutes()).padStart(2, '0');
+  const wd = ['日', '一', '二', '三', '四', '五', '六'][t.getUTCDay()];
+  return `${y}年${m}月${d}日 星期${wd} ${hh}:${mm}`;
+}
+
+function systemPromptWithTime() {
+  return [
+    SYSTEM_PROMPT,
+    '\n\n---\n\n# 附：当前时间（每次请求实时注入，为唯一权威）\n\n',
+    `现在是 ${nowInBeijing()}（北京时间 UTC+8）。`,
+    '凡涉及「今天」「昨天」「这周」的判断，以及日记中填写的日期，一律以此为准，',
+    '不得依据训练数据中的年份或任何先前对话里的日期推断。日期格式按正文规定书写。',
+  ].join('');
+}
+
 /* ---------------- 模型调用 ---------------- */
 async function callModel(messages) {
   const controller = new AbortController();
@@ -283,7 +307,7 @@ async function callModel(messages) {
         model: MODEL,
         temperature: TEMPERATURE,
         max_tokens: 700,
-        messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages],
+        messages: [{ role: 'system', content: systemPromptWithTime() }, ...messages],
       }),
       signal: controller.signal,
     });
