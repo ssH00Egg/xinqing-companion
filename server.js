@@ -269,6 +269,13 @@ function sanitizeMessages(input) {
 }
 
 /* ---------------- 模型调用 ---------------- */
+// 当前北京时间：随请求注入，避免模型自行猜测日期而写错日记年月日
+function nowInBeijing() {
+  const bj = new Date(Date.now() + 8 * 3600 * 1000);
+  const week = ['日', '一', '二', '三', '四', '五', '六'][bj.getUTCDay()];
+  return `${bj.getUTCFullYear()}年${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日（星期${week}）`;
+}
+
 async function callModel(messages) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 75000);
@@ -283,7 +290,13 @@ async function callModel(messages) {
         model: MODEL,
         temperature: TEMPERATURE,
         max_tokens: 700,
-        messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages],
+        messages: [
+          {
+            role: 'system',
+            content: `${SYSTEM_PROMPT}\n\n---\n\n# 当前时间\n今天是 ${nowInBeijing()}（北京时间 UTC+08:00）。生成日记日期时直接使用这一天，不要自行推断年份。`,
+          },
+          ...messages,
+        ],
       }),
       signal: controller.signal,
     });

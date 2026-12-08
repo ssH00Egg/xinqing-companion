@@ -200,13 +200,21 @@ async function sendMessage(text) {
 
   const j = parseJournal(reply);
   if (j) {
+    // 草稿自动收进「日记」：同一天内改稿只更新那一篇，不重复堆积
+    const saved = saveJournal(j, reply, null, { auto: true });
     const bar = document.createElement('div');
     bar.className = 'entry-actions';
-    const btn = document.createElement('button');
-    btn.className = 'mini';
-    btn.textContent = '存为日记（本机）';
-    btn.addEventListener('click', () => saveJournal(j, reply, btn));
-    bar.appendChild(btn);
+    const note = document.createElement('span');
+    note.className = 'auto-note';
+    note.textContent = saved ? '已存入左侧「日记」' : '这次没能存进「日记」';
+    bar.appendChild(note);
+    if (saved) {
+      const go = document.createElement('button');
+      go.className = 'mini';
+      go.textContent = '去看看';
+      go.addEventListener('click', () => setView('diary'));
+      bar.appendChild(go);
+    }
     bubble.appendChild(bar);
   }
   chatScroll.scrollTop = chatScroll.scrollHeight;
@@ -307,7 +315,7 @@ function saveNote(goChat) {
   renderNoteMoods();
   $('#notePicked').textContent = '未选';
   renderNotes();
-  toast('已存到本机 🌈');
+  toast('已存入速记 🌈');
   if (goChat) {
     setView('chat');
     input.value = text ? `我记了一条：${text}` : '我记了一条，但说不清具体是什么。';
@@ -352,7 +360,7 @@ $('#saveNoteBtn').addEventListener('click', () => saveNote(false));
 $('#saveNoteChatBtn').addEventListener('click', () => saveNote(true));
 
 /* ---------------- 日记 ---------------- */
-function saveJournal(parsed, raw, btn) {
+function saveJournal(parsed, raw, btn, opts = {}) {
   const entry = {
     id: uid(),
     savedAt: Date.now(),
@@ -361,12 +369,22 @@ function saveJournal(parsed, raw, btn) {
     fields: parsed.fields,
     raw,
   };
+  if (opts.auto) {
+    entry.auto = true;
+    // 同一天里已有自动存入的一篇时替换它，改稿不会堆成好几篇
+    const idx = state.diary.findIndex((e) => e.auto && e.date === entry.date);
+    if (idx >= 0) {
+      entry.id = state.diary[idx].id;
+      state.diary.splice(idx, 1);
+    }
+  }
   state.diary.unshift(entry);
   state.diary = state.diary.slice(0, 500);
-  if (!save(STORE.diary, state.diary)) return;
+  if (!save(STORE.diary, state.diary)) return false;
   renderDiary();
-  if (btn) { btn.disabled = true; btn.textContent = '已存入本机日记'; }
-  toast('已存入本机日记（未上传）');
+  if (btn) { btn.disabled = true; btn.textContent = '已存入日记'; }
+  toast('已存入日记，可在左侧「日记」里查看');
+  return true;
 }
 
 function diaryToMarkdown(e) {
@@ -379,7 +397,7 @@ function diaryToMarkdown(e) {
 function renderDiary() {
   const list = $('#diaryList');
   list.innerHTML = '';
-  $('#diarySummary').textContent = state.diary.length ? `共 ${state.diary.length} 份（仅本机）` : '还没有日记';
+  $('#diarySummary').textContent = state.diary.length ? `共 ${state.diary.length} 份` : '还没有日记';
   const badge = $('#diaryCount');
   badge.hidden = !state.diary.length;
   badge.textContent = state.diary.length;
@@ -440,7 +458,7 @@ $('#exportBtn').addEventListener('click', () => {
 
 $('#clearBtn').addEventListener('click', () => {
   if (!state.diary.length) return toast('已经是空的');
-  if (!confirm('将删除本机保存的全部日记，无法恢复。确定删除？')) return;
+  if (!confirm('将删除全部日记，无法恢复。确定删除？')) return;
   state.diary = [];
   save(STORE.diary, state.diary);
   renderDiary();
