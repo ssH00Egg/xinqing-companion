@@ -2,9 +2,10 @@
 node_modules/
 
 # 本地环境变量：含模型密钥，绝不提交
+# 覆盖 .env 的所有变体（.env.bak、.env.local、.env.bak.20261208 等），仅保留模板
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # 运行日志
 server.log

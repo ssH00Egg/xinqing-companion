@@ -5,7 +5,8 @@ title 心晴陪伴 - 本地服务
 
 echo ==========================================
 echo   心晴陪伴  本地服务
-echo   地址：http://localhost:5173
+echo   本机：http://localhost:5188
+echo   他人：见下方「他人访问」地址（需同一网络）
 echo   关闭此窗口即停止服务
 echo ==========================================
 echo.
@@ -18,7 +19,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-start "" http://localhost:5173
+start "" http://localhost:5188
 node server.js
 
 echo.

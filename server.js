@@ -10,6 +10,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const crypto = require('crypto');
 
 const ROOT = __dirname;
@@ -413,8 +414,17 @@ const server = http.createServer(async (req, res) => {
 
 // 本地默认只绑回环（避免同网段看到本机日记）；云平台注入 PORT 时绑 0.0.0.0
 server.listen(PORT, HOST, () => {
-  const shown = HOST === '0.0.0.0' ? '0.0.0.0' : 'localhost';
-  console.log(`[心晴陪伴] http://${shown}:${PORT}  (bind ${HOST})`);
+  console.log(`[心晴陪伴] 本机访问：http://localhost:${PORT}`);
+  if (HOST === '0.0.0.0') {
+    // 绑 0.0.0.0 时列出局域网地址，方便发给同一网络的同学
+    const lan = Object.values(os.networkInterfaces())
+      .flat()
+      .filter((i) => i && i.family === 'IPv4' && !i.internal)
+      .map((i) => i.address);
+    lan.forEach((ip) => console.log(`[心晴陪伴] 他人访问：http://${ip}:${PORT}`));
+    if (!lan.length) console.log('[心晴陪伴] 未检测到局域网地址');
+  }
+  console.log(`[心晴陪伴] 监听：${HOST}:${PORT}`);
   console.log(`[心晴陪伴] 模型：${API_KEY ? MODEL : '未配置（演示模式）'}`);
   console.log(`[心晴陪伴] 访问口令：${AUTH_ON ? '已启用' : '未启用'}`);
   console.log(`[心晴陪伴] 限流：${RATE_MAX} 次/分钟/IP`);
