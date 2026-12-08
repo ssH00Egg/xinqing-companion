@@ -183,6 +183,17 @@ textarea:focus,input:focus,select:focus{border-color:#D9BE97;background:#fff;box
 .muted{color:var(--ink-2);font-size:13.5px;margin:6px 0 0}
 .tag{font-size:11.5px;padding:2px 9px;border-radius:999px;font-weight:600}
 .tag--warn{background:var(--amber-soft);color:var(--amber-2)}
+.tag--ok{background:var(--teal-soft);color:var(--teal)}
+
+/* 资源卡：电话可直接拨号，官网外链，预约路径一键复制 */
+.tel{color:var(--teal);font-weight:650;text-decoration:none;border-bottom:1px solid rgba(62,124,111,.34)}
+.tel:hover{border-bottom-color:var(--teal)}
+.res-link{color:var(--teal);text-decoration:none;border-bottom:1px solid rgba(62,124,111,.34)}
+.res-link:hover{border-bottom-color:var(--teal)}
+.res-copy{margin-left:6px;padding:1px 8px;font-family:inherit;font-size:12px;line-height:1.6;color:var(--teal);
+          background:var(--teal-soft);border:1px solid #CFE3DC;border-radius:999px;cursor:pointer;white-space:nowrap}
+.res-copy:hover{background:#DCEBE5}
+.res-copy:active{transform:translateY(.5px)}
 
 /* 条目 */
 .entry{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 16px;box-shadow:0 1px 2px rgba(38,32,25,.03)}

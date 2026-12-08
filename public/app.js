@@ -447,22 +447,65 @@ $('#clearBtn').addEventListener('click', () => {
   toast('已全部删除');
 });
 
-/* ---------------- 求助 ---------------- */
-const RES_FIELDS = [
-  ['中心全称', '待核验'],
-  ['校区与地址', '待核验'],
-  ['预约电话', '待核验'],
-  ['预约入口', '待核验'],
-  ['开放时间（工作日）', '待核验'],
-  ['开放时间（周末/假期）', '待核验'],
-  ['夜间或紧急通道', '待核验'],
-  ['是否收费', '待核验'],
-  ['官网或公众号', '待核验'],
-];
+/* ---------------- 求助 ----------------
+   资源卡字段值与 prompt/resources.md 保持一致，改动时两处同步。
+   号码逐字照抄：不改写、不补区号、不合并分机。核验人与核验日期见该文件。 */
+const RESOURCE = {
+  updated: '2026年12月7日',
+  rows: [
+    { k: '中心全称', v: 'SZU 心理健康教育与咨询中心' },
+    { k: '校区与地址', v: '粤海校区：南秋馆 2-3 楼；丽湖校区：文韬楼 129' },
+    { k: '24 小时专线', html: '<a class="tel" href="tel:4000982525">400-098-2525</a>' },
+    {
+      k: '预约电话',
+      html:
+        '粤海校区 <a class="tel" href="tel:26958879">26958879</a>、<a class="tel" href="tel:26978022">26978022</a>' +
+        '；丽湖校区 <a class="tel" href="tel:86930343">86930343</a>',
+    },
+    {
+      k: '预约入口',
+      v: '微信公众号菜单「心理服务 → 预约咨询」，需深大统一身份认证登录，校外访问需先经零信任平台',
+      copy: '微信公众号「SZU心理健康教育与咨询中心」→ 菜单「心理服务」→「预约咨询」（需统一身份认证；校外需零信任平台）',
+    },
+    { k: '开放时间', v: '周一至周日 9:00-12:00、14:00-17:00、19:00-22:00（假期值班另行通知）' },
+    { k: '夜间紧急通道', v: '24 小时咨询专线 400-098-2525' },
+    { k: '是否收费', v: '面向深大在校学生免费' },
+    {
+      k: '官网与公众号',
+      html:
+        '<a class="res-link" href="https://xinli.szu.edu.cn/index.htm" target="_blank" rel="noopener noreferrer">xinli.szu.edu.cn</a>' +
+        '　公众号「SZU心理健康教育与咨询中心」',
+    },
+    { k: '可接待方式', v: '线下面对面、咨询热线' },
+  ],
+};
 
 function renderResources() {
   const box = $('#resList');
-  box.innerHTML = RES_FIELDS.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  if (!box) return;
+  box.innerHTML = RESOURCE.rows
+    .map((r) => {
+      let val = r.html != null ? r.html : escapeHtml(r.v || '');
+      if (r.copy) {
+        val += ` <button class="res-copy" type="button" data-copy="${escapeHtml(r.copy)}">复制路径</button>`;
+      }
+      return `<dt>${escapeHtml(r.k)}</dt><dd>${val}</dd>`;
+    })
+    .join('');
+
+  box.querySelectorAll('.res-copy').forEach((b) => {
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy);
+        toast('预约路径已复制');
+      } catch {
+        toast('复制失败，请长按选择文字');
+      }
+    });
+  });
+
+  const upd = $('#resUpdated');
+  if (upd) upd.textContent = RESOURCE.updated;
 }
 
 const LEXICON = [
